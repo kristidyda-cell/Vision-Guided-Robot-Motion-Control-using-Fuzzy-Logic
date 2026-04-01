@@ -1,60 +1,97 @@
-# Vision-Based Autonomous Path Tracking of a Mobile Robot using Fuzzy Logic
+# Vision-Based Fuzzy Path Tracking for a Mobile Robot
 
-This repository contains the implementation of a vision-based autonomous path tracking system for a mobile robot using fuzzy logic. The project originated from our 2023 seminar, where we proposed and implemented a novel approach to track straight and curved paths in the environment.
+This repository contains a ROS/Gazebo simulation project for **vision-based path tracking** using **OpenCV** and **fuzzy logic**. The system estimates path-following errors from camera images and uses them to generate steering and speed-adjustment commands for a mobile robot navigating straight and curved paths.
 
-## Abstract
+## Project Overview
 
-In this work, we present an algorithm for autonomous path tracking of a mobile robot, aiming to follow both straight and curved paths within its environment. The algorithm employs a fuzzy logic-based approach to emulate human driving behavior in the mobile robot. It integrates a fuzzy steering controller responsible for controlling the steering angle and a fuzzy velocity controller regulating the forward linear velocity, ensuring safe path tracking.
+The project combines three main parts:
 
-The inputs to the fuzzy system are provided by the vision system of the mobile robot, which utilizes a camera to capture images of the path ahead. The vision system calculates the lateral offset, heading error, and path curvature. Experimental validation was conducted using a mobile robot platform (in the previous work) whilst we did it using Gazebo and ROS Noetic (videos haven't been uploaded yet). The robot successfully tracked straight paths in the initial experiment, demonstrating the efficacy of the fuzzy steering controller. Furthermore, experiments on paths with curved sections showcased the ability of the fuzzy velocity controller to adjust the speed for safe path tracking.
+1. **Vision pipeline** for detecting the path from the robot camera
+2. **Error estimation** for extracting tracking-relevant geometry
+3. **Fuzzy control** for steering correction and velocity scaling
 
-Additionally, we plan to enhance the visual system's robustness by implementing a deep learning approach based on image processing techniques (probably a Deep Reinforcement Learning Approach Given the Simulation environment that we used). This extension aims to improve the system's performance and adaptability in diverse environments.
+From the image stream, the pipeline estimates:
+- **lateral error**
+- **heading error**
+- **path curvature**
 
-The original work was inspired by a research paper ([link to the paper](https://ieeexplore.ieee.org/document/7053862)) and was reimplemented in Python and Gazebo. It is noteworthy that our project was recognized as the best seminar project among our peers.
+These signals are then used by the fuzzy controllers to:
+- correct robot orientation
+- adjust steering during path following
+- reduce speed on tighter bends for safer motion
 
-<!--## Project Structure
+## My Contribution / Project Scope
 
-- `src/`: Contains the source code for the autonomous path tracking system.
-- `docs/`: Documentation related to the project, including technical specifications and guides.
-- `data/`: Data files and datasets used in the experiments.
-- `examples/`: Example scripts and notebooks demonstrating the usage of the system.
+This project is best described as a **research and simulation implementation** rather than a production robotics stack. The main work demonstrated in this repository includes:
 
-## How to Use
+- setting up the robot simulation workflow in **ROS Noetic** and **Gazebo**
+- implementing **camera-based path detection** in **OpenCV**
+- transforming image observations into path-related error signals
+- connecting perception outputs to **fuzzy steering** and **velocity-scaling** logic
+- testing robot behavior on straight and curved paths in simulation
 
-Detailed instructions on setting up and running the system can be found in the `docs/` directory.-->
+## Technical Highlights
+
+- ROS Noetic + Gazebo simulation environment
+- OpenCV-based color/path segmentation
+- centroid extraction across multiple image regions
+- image-to-ground-plane transformation
+- polynomial path fitting for curve estimation
+- fuzzy steering controller
+- fuzzy velocity scaling based on steering demand and bend severity
+
+## Repository Structure
+
+- `src/myrob/scripts/detect.py` - image processing, path feature extraction, and error estimation
+- `src/myrob/scripts/fuzzy_steering.py` - fuzzy steering and velocity-scaling logic
+- `src/myrob/scripts/velocity_command.py` - command generation for robot motion
+- `src/myrob/launch/` - ROS launch files
+- `src/myrob/worlds/` and `src/myrob/Maps/` - Gazebo environments
+- `imgs/` - screenshots from calibration and simulation
+
 ## Environment
-We present first the environment that we created on Gazebo to have some accurate representations for the simulation.
 
-<img src="imgs/env1.png" alt="cicuit" width="500"/>
+The Gazebo environment was created to support repeatable testing of the path-tracking behavior under different visual conditions.
 
+<img src="imgs/env1.png" alt="simulation environment" width="500"/>
 
-<img src="imgs/env2.png" alt="circuit2" width="500"/>
+<img src="imgs/env2.png" alt="simulation environment with alternate lighting" width="500"/>
 
-Different lightning conditions were used to simulate a better representation of real world conditions.
+Different lighting conditions were used in simulation to make the vision pipeline less dependent on a single visual setup.
+
 ## Camera Calibration
 
-We used the Matlab Camera calibration toolbox to calibrate the camera inside the Gazebo world as it is represented in the following figures (The calibration was done based on the chessboard method).
+The project uses camera calibration and geometric transformation to interpret the path from the robot camera more reliably inside the simulated world.
 
+<img src="imgs/test1.png" alt="camera calibration example" width="500"/>
 
-<img src="imgs/test1.png" alt="cicuit" width="500"/>
+<img src="imgs/test4.png" alt="camera calibration example" width="500"/>
 
-
-<img src="imgs/test4.png" alt="circuit2" width="500"/>
-
-<img src="imgs/calib.png" alt="circuit2" width="500"/>
+<img src="imgs/calib.png" alt="calibration output" width="500"/>
 
 ## Results
 
-This repository is yet to be finalized. A representative video of the simulation will be added later-on.
+The project demonstrates a working simulation prototype for vision-guided path tracking:
+
+- the robot detects the path from camera input
+- path geometry is converted into tracking-relevant error terms
+- fuzzy logic is used to steer and adapt speed along straight and curved sections
+
+This repository should be presented as a **simulation-based robotics perception and control prototype**. It is a strong example of integrating computer vision with motion-control logic, though it is not yet packaged as a benchmarked or production-ready robotics system.
+
+## Limitations
+
+- simulation-focused rather than hardware-validated in this repository
+- limited quantitative benchmarking included in the current version
+- documentation can still be expanded with demo video, architecture diagram, and evaluation notes
+
+## Suggested Portfolio Positioning
+
+A good way to present this project on a CV or LinkedIn profile is:
+
+**Vision-Based Fuzzy Path Tracking for a Mobile Robot**  
+ROS/Gazebo + OpenCV prototype that estimates lateral error, heading error, and path curvature from camera input and uses fuzzy logic for steering correction and speed adaptation.
 
 ## Acknowledgments
 
-We acknowledge the original research team for their pioneering work and inspiration for this project. This project was mainly a recreation of their work as our contribution was mainly in creating the simulation on ROS and Gazebo.
-
-## Contact Information
-
-For inquiries or collaboration opportunities, please contact:
-- [Said GUERAZEM](mailto:said.guerazem@g.enp.edu.dz)
-- [Zakaria Fakhri SASSI](mailto:zakaria_fakhri.sassi@g.enp.edu.dz )
-
-
+The project was inspired by prior academic work on fuzzy path tracking for mobile robots. This repository focuses on the simulation, perception, and integration side of the implementation in ROS/Gazebo.
